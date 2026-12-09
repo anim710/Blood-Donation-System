@@ -1,0 +1,13 @@
+# Eclipse workspace metadata
+.metadata/
+
+# Local database credentials
+db.properties
+
+# Compiled output
+bin/
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
