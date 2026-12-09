@@ -32,7 +32,7 @@ public class RecordForm extends JFrame {
 
         tableModel = new DefaultTableModel();
         tableModel.addColumn("Username");
-        tableModel.addColumn("Password");
+        tableModel.addColumn("Login Time");
 
         recordTable = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(recordTable);
