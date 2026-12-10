@@ -11,6 +11,68 @@ A Java Swing desktop app for managing blood donors, backed by MySQL. Admins log 
   - *AvailableDonors:* lists donors whose last donation was at least 4 months before the date you enter.
 - **Last Login Record:** shows the most recent login. It has no menu entry; run `blood.RecordForm` directly.
 
+## Workflow
+
+### Application flow
+
+```mermaid
+flowchart TD
+    Start([Start app: LoginForm]) --> Login[Login screen]
+    Login -- Create --> Reg[Registration form]
+    Reg -- Register --> AdminDB[(admin table)]
+    Reg -. closes .-> Login
+    Login -- Login --> Check{Username and password<br/>match a row in admin?}
+    Check -- No --> Err[Error: Wrong username or password] --> Login
+    Check -- Yes --> Rec[(record table:<br/>username + login time)]
+    Rec --> Home[Home window]
+    Login -- Exit --> Quit([Confirm and quit])
+
+    Home --> Donors[Donors menu]
+    Home --> Search[Search menu]
+    Home --> HExit[Exit] --> Quit
+
+    Donors --> Add[Add donor]
+    Donors --> Upd[Update donor]
+    Donors --> Del[Delete donor]
+    Donors --> Det[Donor details]
+    Search --> ByGroup[Search by blood group] --> Res[Search results]
+    Search --> Avail[Available donors] --> ARes[Available donor list]
+
+    Add & Upd & Del & Det & Res & ARes <--> DonorDB[(adddonor table)]
+```
+
+### Step by step
+
+1. **Start the app.** `LoginForm` opens first.
+2. **Create an admin account (first time only).** Click **Create**, fill in username, name, phone, address and password, then click **Register**. The account is saved in the `admin` table and the form closes.
+3. **Log in.** Enter the username and password and click **Login**.
+   - If they match an `admin` row, the login is recorded in the `record` table and the **Home** window opens.
+   - If not, you see *"Wrong username or password"* and can try again.
+4. **Manage donors** from the **Donors** menu:
+
+   | Action | What you enter | What happens |
+   |---|---|---|
+   | **Add** | Name, blood group, last donation date (`yyyy-mm-dd`), phone (optional) | Inserts a new donor |
+   | **Details** | Nothing | Lists every donor. Click **Refresh** to reload. |
+   | **Update** | Current name, blood group and phone, plus the new values | Updates the donor that matches all three current values |
+   | **Delete** | Name, plus blood group *or* phone | Deletes by name + phone if a phone is given, otherwise by name + blood group |
+5. **Find blood** from the **Search** menu:
+   - **SearchByGroup:** pick a blood group (e.g. `A+`) to list matching donors with phone and last donation date.
+   - **AvailableDonors:** enter a date (`yyyy-mm-dd`) to list donors whose last donation was at least 4 months before it, meaning they can donate again.
+6. **Exit** from the Home menu or the login screen. You are asked to confirm before the app closes.
+
+### Data flow
+
+| Screen | Table | Operation |
+|---|---|---|
+| Registration | `admin` | `INSERT` |
+| Login | `admin`, `record` | `SELECT` to check the password, `INSERT` to log the login |
+| Add / Update / Delete donor | `adddonor` | `INSERT` / `UPDATE` / `DELETE` |
+| Donor details, searches | `adddonor` | `SELECT` |
+| Last login record | `record` | `SELECT` (latest row) |
+
+Every screen opens its own connection through `Db.connect()`, which reads `db.properties`. All queries use `PreparedStatement` parameters.
+
 ## Screenshots
 
 | Login | Registration |
